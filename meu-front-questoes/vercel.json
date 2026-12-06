@@ -4,8 +4,5 @@
   "framework": "vite",
   "devCommand": "npm run dev",
   "installCommand": "npm install",
-  "regions": ["gru1"],
-  "env": {
-    "VITE_API_URL": "@gabaritei-backend-api-url"
-  }
+  "regions": ["gru1"]
 }

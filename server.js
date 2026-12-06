@@ -1332,7 +1332,7 @@ app.put('/api/admin/usuarios/:id/demote', verificarAdmin, async (req, res) => {
     res.status(500).json({ erro: "Erro interno ao rebaixar usuário." });
   }
 });
-ROTAS DE ADMINISTRAÇÃO DE QUESTÕES ---
+// --- ROTAS DE ADMINISTRAÇÃO DE QUESTÕES ---
 
 // ROTA: Inserir questões em massa via JSON
 // Exemplo de formato JSON para envio:
