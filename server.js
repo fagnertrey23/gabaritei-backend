@@ -8,22 +8,35 @@ const multer = require('multer');
 const dns = require('dns');
 require('dotenv').config();
 
-// FORÇA IPv4 no Node.js inteiro - resolve ENETUNREACH no Render (Supabase não tem IPv6)
+// FORÇA IPv4 no Node.js inteiro
 dns.setDefaultResultOrder('ipv4first');
 
 // Define o fuso horário para o de Brasília para todo o processo Node.js
 process.env.TZ = 'America/Sao_Paulo';
 
+// Resolve hostname para IPv4 ANTES de criar o pool (fix definitivo ENETUNREACH)
+const dbHost = process.env.DB_HOST || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : 'localhost');
+let dbHostIpv4 = dbHost;
+
+// Resolve DNS para IPv4 explicitamente
+dns.lookup(dbHost, { family: 4 }, (err, address) => {
+  if (!err && address) {
+    dbHostIpv4 = address;
+    console.log(`[DB] Resolved ${dbHost} -> ${address} (IPv4)`);
+  } else {
+    console.warn(`[DB] Could not resolve ${dbHost} to IPv4, using hostname:`, err?.message);
+  }
+});
+
 // Configuração da conexão com o banco de dados na nuvem
-// Usa parâmetros separados (host/port/password) em vez de connectionString
-// para garantir que family: 4 (IPv4) seja respeitado no Render
+// Usa IP IPv4 resolvido explicitamente para evitar ENETUNREACH
 const pool = new Pool({
-  host: process.env.DB_HOST || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : 'localhost'),
+  host: dbHostIpv4,
   port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
   database: process.env.DB_NAME || 'postgres',
   user: process.env.DB_USER || 'postgres',
   password: process.env.DB_PASSWORD || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).password : ''),
-  family: 4, // força IPv4 - evita ENETUNREACH no Render (Supabase não suporta IPv6)
+  family: 4,
   ssl: {
     rejectUnauthorized: false
   }
