@@ -11,8 +11,10 @@ require('dotenv').config();
 process.env.TZ = 'America/Sao_Paulo';
 
 // Configuração da conexão com o banco de dados na nuvem
+// family: 4 força IPv4 para evitar erro ENETUNREACH no Render (IPv6 não suportado pela Supabase)
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  family: 4,
   ssl: {
     rejectUnauthorized: false
   }
@@ -376,7 +378,10 @@ app.use(cors({
   origin: [
     'http://192.168.1.7:5173',
     'http://localhost:5173',
-    process.env.FRONTEND_URL
+    'http://localhost:3000',
+    process.env.FRONTEND_URL,
+    // Permite qualquer subdomínio do Vercel (ex: gabaritei-front.vercel.app, gabaritei-git-main.vercel.app)
+    /\.vercel\.app$/
   ].filter(Boolean),
   credentials: true
 }));
