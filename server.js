@@ -1257,7 +1257,82 @@ app.put('/api/admin/users/:id/role', verificarAdmin, async (req, res) => {
 
 
 
-// --- ROTAS DE ADMINISTRAÇÃO DE QUESTÕES ---
+// --- 
+
+// --- ALIASES EM PORTUGUÊS PARA COMPATIBILIDADE COM FRONTEND ---
+app.get('/api/admin/usuarios', verificarAdmin, async (req, res) => {
+  try {
+    const result = await pool.query('SELECT id, email, role, data_criacao FROM usuarios ORDER BY id ASC');
+    res.json(result.rows);
+  } catch (err) {
+    console.error("Erro ao buscar usuários:", err);
+    res.status(500).json({ erro: "Erro interno ao buscar usuários." });
+  }
+});
+
+app.delete('/api/admin/usuarios/:id', verificarAdmin, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const deleteResult = await pool.query('DELETE FROM usuarios WHERE id = $1', [id]);
+    if (deleteResult.rowCount === 0) {
+      return res.status(404).json({ erro: "Usuário não encontrado." });
+    }
+    res.status(200).json({ mensagem: "Usuário deletado com sucesso." });
+  } catch (err) {
+    console.error("Erro ao deletar usuário:", err);
+    res.status(500).json({ erro: "Erro interno ao deletar usuário." });
+  }
+});
+
+app.put('/api/admin/usuarios/:id/role', verificarAdmin, async (req, res) => {
+  const { id } = req.params;
+  const { role } = req.body;
+
+  if (!role || (role !== 'admin' && role !== 'user')) {
+    return res.status(400).json({ erro: "Papel (role) inválido. Use 'admin' ou 'user'." });
+  }
+
+  try {
+    const updateResult = await pool.query('UPDATE usuarios SET role = $1 WHERE id = $2 RETURNING id, role', [role, id]);
+    if (updateResult.rowCount === 0) {
+      return res.status(404).json({ erro: "Usuário não encontrado." });
+    }
+    res.json(updateResult.rows[0]);
+  } catch (err) {
+    console.error("Erro ao alterar papel do usuário:", err);
+    res.status(500).json({ erro: "Erro interno ao alterar o papel do usuário." });
+  }
+});
+
+// Aliases promote/demote (frontend usa promote para virar admin, demote para virar user)
+app.put('/api/admin/usuarios/:id/promote', verificarAdmin, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const updateResult = await pool.query('UPDATE usuarios SET role = $1 WHERE id = $2 RETURNING id, role', ['admin', id]);
+    if (updateResult.rowCount === 0) {
+      return res.status(404).json({ erro: "Usuário não encontrado." });
+    }
+    res.json(updateResult.rows[0]);
+  } catch (err) {
+    console.error("Erro ao promover usuário:", err);
+    res.status(500).json({ erro: "Erro interno ao promover usuário." });
+  }
+});
+
+app.put('/api/admin/usuarios/:id/demote', verificarAdmin, async (req, res) => {
+  const { id } = req.params;
+  try {
+    const updateResult = await pool.query('UPDATE usuarios SET role = $1 WHERE id = $2 RETURNING id, role', ['user', id]);
+    if (updateResult.rowCount === 0) {
+      return res.status(404).json({ erro: "Usuário não encontrado." });
+    }
+    res.json(updateResult.rows[0]);
+  } catch (err) {
+    console.error("Erro ao rebaixar usuário:", err);
+    res.status(500).json({ erro: "Erro interno ao rebaixar usuário." });
+  }
+});
+ROTAS DE ADMINISTRAÇÃO DE QUESTÕES ---
 
 // ROTA: Inserir questões em massa via JSON
 // Exemplo de formato JSON para envio:
