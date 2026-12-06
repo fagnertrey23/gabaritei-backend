@@ -5,7 +5,15 @@ services:
     buildCommand: npm install
     startCommand: node server.js
     envVars:
-      - key: DATABASE_URL
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        value: "postgres"
+      - key: DB_USER
+        value: "postgres"
+      - key: DB_PASSWORD
         sync: false
       - key: FLOW_API_KEY
         sync: false
@@ -22,4 +30,4 @@ services:
       - key: NODE_ENV
         value: production
       - key: PORT
-        value: 3001
+        value: "3001"

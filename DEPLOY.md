@@ -28,11 +28,15 @@ Escolha a pasta raiz do backend (`d:\Users\Trey\Documents\meu-sistema-questoes\`
 > ⚠️ **Importante:** O free tier do Render só permite região **Virginia (US East)**. A Supabase aceita conexões IPv4 de lá. O código em `server.js` já força `family: 4` no pool PostgreSQL para evitar erro `ENETUNREACH`.
 
 ### 1.4 Variáveis de ambiente
-No Render, vá em **Environment Variables** e adicione:
+No Render, vá em **Environment Variables** e adicione (use **parâmetros separados** — evita problema de IPv6 no Render):
 
 | Chave | Valor |
 |-------|-------|
-| `DATABASE_URL` | `postgresql://postgres:SUA_SENHA@db.seu-projeto.supabase.co:5432/postgres` |
+| `DB_HOST` | `db.seu-projeto.supabase.co` (host do Supabase, sem `postgresql://`) |
+| `DB_PORT` | `5432` |
+| `DB_NAME` | `postgres` |
+| `DB_USER` | `postgres` |
+| `DB_PASSWORD` | `SUA_SENHA_DO_SUPABASE` |
 | `FLOW_API_KEY` | `sk-flow-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX` |
 | `FLOW_BASE_URL` | `https://flowcode.lol/v1` |
 | `FLOW_MODEL` | `claude-opus-5-5` |
@@ -41,6 +45,8 @@ No Render, vá em **Environment Variables** e adicione:
 | `JWT_RESET_SECRET` | `SUA_CHAVE_JWT_RESET_AQUI` |
 | `NODE_ENV` | `production` |
 | `PORT` | `3001` |
+
+> ⚠️ **Importante:** Não use `DATABASE_URL` completa. Use `DB_HOST` + `DB_PASSWORD` separados — o código em `server.js` monta a conexão forçando `family: 4` (IPv4) pra evitar `ENETUNREACH`.
 
 ⚠️ **Nota:** A chave Flow (`sk-flow...`) está desabilitada. O sistema usará automaticamente o Gemini como fallback.
 

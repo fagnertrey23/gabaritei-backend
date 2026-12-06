@@ -11,10 +11,15 @@ require('dotenv').config();
 process.env.TZ = 'America/Sao_Paulo';
 
 // Configuração da conexão com o banco de dados na nuvem
-// family: 4 força IPv4 para evitar erro ENETUNREACH no Render (IPv6 não suportado pela Supabase)
+// Usa parâmetros separados (host/port/password) em vez de connectionString
+// para garantir que family: 4 (IPv4) seja respeitado no Render
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  family: 4,
+  host: process.env.DB_HOST || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : 'localhost'),
+  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
+  database: process.env.DB_NAME || 'postgres',
+  user: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).password : ''),
+  family: 4, // força IPv4 - evita ENETUNREACH no Render (Supabase não suporta IPv6)
   ssl: {
     rejectUnauthorized: false
   }
