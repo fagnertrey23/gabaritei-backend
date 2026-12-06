@@ -1,0 +1,23 @@
+name: Keep Alive - Supabase + Render
+
+on:
+  schedule:
+    # Executa a cada 6 horas (4x por dia)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:  # permite rodar manualmente pelo GitHub
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase via backend (Render)
+        run: |
+          echo "Pinging backend para manter Supabase acordado..."
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${{ secrets.RENDER_BACKEND_URL }}" || echo "000")
+          echo "Status do backend: $HTTP_CODE"
+
+      - name: Ping Supabase diretamente (opcional)
+        run: |
+          echo "Pinging Supabase diretamente..."
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${{ secrets.SUPABASE_URL }}/rest/v1/" || echo "000")
+          echo "Status do Supabase: $HTTP_CODE"
