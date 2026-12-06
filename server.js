@@ -5,7 +5,11 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const multer = require('multer');
+const dns = require('dns');
 require('dotenv').config();
+
+// FORÇA IPv4 no Node.js inteiro - resolve ENETUNREACH no Render (Supabase não tem IPv6)
+dns.setDefaultResultOrder('ipv4first');
 
 // Define o fuso horário para o de Brasília para todo o processo Node.js
 process.env.TZ = 'America/Sao_Paulo';
