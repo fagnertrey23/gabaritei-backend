@@ -1,0 +1,355 @@
+/* =========================================
+   PÁGINA DE ADMINISTRAÇÃO - AdminPage.css
+   ========================================= */
+
+/* Layout Principal da Página Admin */
+.admin-page {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  animation: fadeIn 0.3s ease;
+  color: var(--foreground);
+}
+
+.admin-page h1 {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 1.8rem;
+  letter-spacing: -0.03em;
+}
+
+/* Abas de Navegação */
+.admin-page .tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-page .tab-button {
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background-color: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  top: 1px;
+}
+
+.admin-page .tab-button:hover {
+  color: var(--foreground);
+  background-color: var(--muted);
+}
+
+.admin-page .tab-button.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.admin-page .tab-content {
+  padding-top: 1rem;
+  animation: fadeIn 0.4s;
+}
+
+.admin-page .tab-content h2 {
+  font-size: 1.4rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--card-foreground);
+}
+
+/* Tabelas (Usuários e Comentários) */
+.user-management table,
+.comment-management table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.user-management th,
+.comment-management th,
+.user-management td,
+.comment-management td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.user-management th,
+.comment-management th {
+  background-color: var(--muted);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+
+.user-management tbody tr:hover td,
+.comment-management tbody tr:hover td {
+  background-color: var(--accent);
+}
+
+/* Ações nas Tabelas */
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.actions button {
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.825rem;
+  font-weight: 600;
+  transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+  white-space: nowrap;
+}
+
+/* Botões específicos */
+.delete-button {
+  background-color: var(--error-bg);
+  color: var(--error);
+  border-color: var(--error);
+}
+.delete-button:hover {
+  background-color: var(--error);
+  color: var(--destructive-foreground);
+}
+
+.role-button-promote,
+.edit-button {
+  background-color: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info);
+}
+.role-button-promote:hover,
+.edit-button:hover {
+  background-color: var(--info);
+  color: #fff;
+}
+
+.role-button-demote {
+  background-color: var(--warning-bg);
+  color: var(--warning);
+  border-color: var(--warning);
+}
+.role-button-demote:hover {
+  background-color: var(--warning);
+  color: #fff;
+}
+
+.save-button {
+  background-color: var(--success-bg);
+  color: var(--success);
+  border-color: var(--success);
+}
+.save-button:hover {
+  background-color: var(--success);
+  color: #fff;
+}
+
+.cancel-button {
+  background-color: transparent;
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+.cancel-button:hover {
+  background-color: var(--muted);
+  border-color: var(--input);
+}
+
+
+/* Gerenciamento de Comentários */
+.comment-management .comment-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 60px;
+}
+
+.comment-management .edit-textarea {
+  width: 100%;
+  min-height: 80px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  padding: 8px 10px;
+  border: 1px solid var(--ring);
+  border-radius: var(--radius-sm);
+  background-color: var(--background);
+  color: var(--foreground);
+  resize: vertical;
+  box-sizing: border-box;
+  outline: none;
+  box-shadow: 0 0 0 2px transparent;
+  transition: all 0.15s;
+}
+.comment-management .edit-textarea:focus {
+  box-shadow: 0 0 0 2px var(--primary-light);
+}
+
+/* Gerenciamento de Questões */
+.question-management h4 {
+  font-size: 1.1rem;
+  color: var(--card-foreground);
+  margin-bottom: 4px;
+}
+
+.question-management p {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin-bottom: 1.5rem;
+}
+
+.question-management textarea,
+.question-management .url-input,
+.question-management .gemini-input {
+  width: 100%;
+  min-height: 200px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  padding: 12px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background-color: var(--background);
+  color: var(--foreground);
+  resize: vertical;
+  box-sizing: border-box;
+  margin-bottom: 1rem;
+  transition: all 0.15s;
+}
+.question-management textarea:focus,
+.question-management .url-input:focus,
+.question-management .gemini-input:focus {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+.question-management .url-input,
+.question-management .gemini-input {
+  min-height: auto;
+  font-family: 'Inter', sans-serif;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 11px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.submit-button:hover:not(:disabled) {
+  opacity: 0.9;
+  box-shadow: var(--shadow-md);
+}
+.submit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Seletor de IA */
+.ia-provider-selector { margin-bottom: 1rem; }
+.ia-provider-selector label { font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 8px; }
+.ia-options { display: flex; gap: 8px; }
+.ia-option {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.ia-option.active {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+.ia-option:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.gemini-key-field, .link-field { margin-bottom: 1.5rem; }
+.gemini-key-field label, .link-field label { font-weight: 600; font-size: 0.9rem; display: block; margin-bottom: 8px; }
+.gemini-key-field small, .deepseek-info small { color: var(--muted-foreground); font-size: 0.8rem; margin-top: 4px; display: block;}
+.deepseek-info { border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-md); background: var(--muted); margin-bottom: 1.5rem;}
+.deepseek-badge { background: var(--success-bg); color: var(--success); padding: 4px 10px; border-radius: var(--radius-full); display: inline-block; font-weight: 600; font-size: 0.85rem; }
+
+/* Gerenciar Questões */
+.gerenciar-section {
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 1.5rem;
+  background: var(--background);
+}
+.gerenciar-section h5 { font-size: 1.2rem; margin-bottom: 8px; }
+.gerenciar-filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: end; margin-bottom: 1rem; }
+
+/* Preview da Extração */
+.preview-section { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+.preview-section h5 { font-size: 1rem; margin-bottom: 1rem; }
+.preview-item { background: var(--muted); padding: 12px; border-radius: var(--radius-md); margin-bottom: 1rem; border-left: 3px solid var(--primary); }
+.preview-disciplina { font-weight: 600; font-size: 0.75rem; color: var(--muted-foreground); text-transform: uppercase; }
+.preview-banca { float: right; font-size: 0.75rem; color: var(--muted-foreground); }
+.preview-enunciado { font-size: 0.9rem; margin: 8px 0; color: var(--foreground); }
+.preview-alternativas { font-family: monospace; font-size: 0.8rem; color: var(--muted-foreground); opacity: 0.8; }
+.progress-message { margin-top: 1rem; padding: 12px; background: var(--info-bg); color: var(--info); border-radius: var(--radius-md); font-weight: 500; text-align: center; }
+
+/* Importação JSON */
+.json-import {
+  max-width: 700px;
+}
+.json-import h2 {
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+  color: var(--card-foreground);
+}
+.json-import p {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .admin-page {
+        margin: 1rem;
+        padding: 1rem;
+    }
+    .admin-page h1 { font-size: 1.5rem; }
+    .admin-page .tabs {
+        overflow-x: auto;
+    }
+    .gerenciar-filtros {
+        grid-template-columns: 1fr;
+    }
+    .actions {
+        flex-wrap: wrap;
+    }
+}

@@ -1,0 +1,45 @@
+.streak-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  background-color: var(--background-light);
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+.streak-item, .daily-goal-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-color);
+}
+
+.streak-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.streak-count {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+.daily-goal-text {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.progress-bar-container {
+  width: 70px;
+  height: 8px;
+  background-color: var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: var(--success-color);
+  border-radius: 4px;
+  transition: width 0.3s ease-in-out;
+}

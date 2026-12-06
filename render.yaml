@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: gabaritei-backend
+    env: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: FLOW_API_KEY
+        sync: false
+      - key: FLOW_BASE_URL
+        value: https://flowcode.lol/v1
+      - key: FLOW_MODEL
+        value: claude-opus-5-5
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_RESET_SECRET
+        sync: false
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001

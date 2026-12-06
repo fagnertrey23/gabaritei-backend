@@ -1,0 +1,34 @@
+// Configuração centralizada da API
+// Em produção, usa a variável de ambiente VITE_API_URL
+// Em desenvolvimento, usa localhost:3001 como fallback
+export const API_URL = import.meta.env.VITE_API_URL || 'http://192.168.1.7:3001';
+
+export const API_ENDPOINTS = {
+  auth: {
+    login: `${API_URL}/api/auth/login`,
+    register: `${API_URL}/api/auth/register`,
+    verifyToken: `${API_URL}/api/auth/verify-token`,
+    forgotPassword: `${API_URL}/api/auth/forgot-password`,
+    resetPassword: `${API_URL}/api/auth/reset-password`,
+  },
+  questoes: {
+    list: `${API_URL}/api/questoes`,
+    byId: (id) => `${API_URL}/api/questoes/${id}`,
+    importJson: `${API_URL}/api/admin/questoes/importar-json`,
+    converterTexto: `${API_URL}/api/admin/questoes/converter-texto`,
+  },
+  usuarios: {
+    list: `${API_URL}/api/admin/usuarios`,
+    promote: (id) => `${API_URL}/api/admin/usuarios/${id}/promote`,
+    demote: (id) => `${API_URL}/api/admin/usuarios/${id}/demote`,
+    delete: (id) => `${API_URL}/api/admin/usuarios/${id}`,
+  },
+  comentarios: {
+    list: `${API_URL}/api/comentarios`,
+    delete: (id) => `${API_URL}/api/comentarios/${id}`,
+  },
+  cadernos: {
+    list: `${API_URL}/api/cadernos`,
+    byId: (id) => `${API_URL}/api/cadernos/${id}`,
+  },
+};
