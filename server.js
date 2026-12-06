@@ -6,6 +6,7 @@ const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const multer = require('multer');
 const dns = require('dns');
+const { promisify } = require('util');
 require('dotenv').config();
 
 // FORÇA IPv4 no Node.js inteiro
@@ -14,32 +15,41 @@ dns.setDefaultResultOrder('ipv4first');
 // Define o fuso horário para o de Brasília para todo o processo Node.js
 process.env.TZ = 'America/Sao_Paulo';
 
-// Resolve hostname para IPv4 ANTES de criar o pool (fix definitivo ENETUNREACH)
-const dbHost = process.env.DB_HOST || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : 'localhost');
-let dbHostIpv4 = dbHost;
+// Pool será inicializado após resolver IPv4
+let pool;
 
-// Resolve DNS para IPv4 explicitamente
-dns.lookup(dbHost, { family: 4 }, (err, address) => {
-  if (!err && address) {
+// Função assíncrona para criar pool com IPv4 resolvido
+async function inicializarPool() {
+  const dbHost = process.env.DB_HOST || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).hostname : 'localhost');
+  let dbHostIpv4 = dbHost;
+
+  // Resolve DNS para IPv4 explicitamente (await)
+  try {
+    const lookup = promisify(dns.lookup);
+    const { address } = await lookup(dbHost, { family: 4 });
     dbHostIpv4 = address;
     console.log(`[DB] Resolved ${dbHost} -> ${address} (IPv4)`);
-  } else {
-    console.warn(`[DB] Could not resolve ${dbHost} to IPv4, using hostname:`, err?.message);
+  } catch (err) {
+    console.warn(`[DB] Could not resolve ${dbHost} to IPv4, using hostname:`, err.message);
   }
-});
 
-// Configuração da conexão com o banco de dados na nuvem
-// Usa IP IPv4 resolvido explicitamente para evitar ENETUNREACH
-const pool = new Pool({
-  host: dbHostIpv4,
-  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
-  database: process.env.DB_NAME || 'postgres',
-  user: process.env.DB_USER || 'postgres',
-  password: process.env.DB_PASSWORD || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).password : ''),
-  family: 4,
-  ssl: {
-    rejectUnauthorized: false
-  }
+  pool = new Pool({
+    host: dbHostIpv4,
+    port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
+    database: process.env.DB_NAME || 'postgres',
+    user: process.env.DB_USER || 'postgres',
+    password: process.env.DB_PASSWORD || (process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL).password : ''),
+    family: 4,
+    ssl: { rejectUnauthorized: false }
+  });
+
+  return pool;
+}
+
+// Inicializa pool imediatamente
+inicializarPool().catch(err => {
+  console.error('[DB] Falha ao inicializar pool:', err);
+  process.exit(1);
 });
 
 const JWT_SECRET = 'rengafusher23@#'; // IMPORTANTE: Troque por uma chave segura e guarde em variáveis de ambiente
@@ -391,12 +401,16 @@ const inicializarBanco = async () => {
   }
 };
 
-inicializarBanco();
+// Inicializa pool e banco sequencialmente
+async function iniciarServidor() {
+  try {
+    await inicializarPool();
+    await inicializarBanco();
 
-const app = express();
-const PORT = 3001;
+    const app = express();
+    const PORT = process.env.PORT || 3001;
 
-app.use(cors({
+    app.use(cors({
   origin: [
     'http://192.168.1.7:5173',
     'http://localhost:5173',
@@ -2933,6 +2947,13 @@ app.get('/', (req, res) => {
     res.send('<h1>API do Sistema de Questões está no ar!</h1>');
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Servidor rodando em http://192.168.1.7:${PORT}`);
-});
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`Servidor rodando em http://0.0.0.0:${PORT}`);
+    });
+  } catch (err) {
+    console.error('Falha ao iniciar servidor:', err);
+    process.exit(1);
+  }
+}
+
+iniciarServidor();
