@@ -1377,15 +1377,16 @@ app.get('/api/admin/users/detalhes', verificarAdmin, async (req, res) => {
 app.get('/api/admin/users/:id/estatisticas', verificarAdmin, async (req, res) => {
     const { id } = req.params;
     try {
+        // Usa historico_respostas (tabela real) com coluna 'acertou'
         const [qtdQuestoes, qtdCadernos, qtdSimulados, aproveitamento] = await Promise.all([
-            pool.query('SELECT COUNT(*) as total FROM respostas WHERE user_id = $1', [id]),
+            pool.query('SELECT COUNT(*) as total FROM historico_respostas WHERE user_id = $1', [id]),
             pool.query('SELECT COUNT(*) as total FROM cadernos WHERE user_id = $1', [id]),
             pool.query('SELECT COUNT(*) as total FROM simulados WHERE user_id = $1', [id]),
             pool.query(`
                 SELECT
                     COUNT(*) as total,
-                    SUM(CASE WHEN correta THEN 1 ELSE 0 END) as corretas
-                FROM respostas WHERE user_id = $1
+                    SUM(CASE WHEN acertou THEN 1 ELSE 0 END) as corretas
+                FROM historico_respostas WHERE user_id = $1
             `, [id])
         ]);
         const total = parseInt(qtdQuestoes.rows[0].total) || 0;
