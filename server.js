@@ -627,7 +627,7 @@ app.get('/api/auth/verify-token', verificarToken, async (req, res) => {
 try {
     const userId = req.user.id; // ID do usuário vem do token decodificado pelo middleware verificarToken
 
-    const userResult = await pool.query('SELECT id, email, role FROM usuarios WHERE id = $1', [userId]);
+    const userResult = await pool.query('SELECT id, email, nome, role FROM usuarios WHERE id = $1', [userId]);
     const userFromDb = userResult.rows[0];
 
     if (!userFromDb) {
