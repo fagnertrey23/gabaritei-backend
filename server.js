@@ -138,12 +138,17 @@ const inicializarBanco = async () => {
         id SERIAL PRIMARY KEY,
         email VARCHAR(255) UNIQUE NOT NULL,
         senha VARCHAR(255) NOT NULL,
+        nome VARCHAR(255),
         data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
     // Garante que a coluna 'role' exista, mesmo se a tabela já existia
     await pool.query(`
       ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS role VARCHAR(50) NOT NULL DEFAULT 'user';
+    `);
+    // Garante que a coluna 'nome' exista em tabelas já criadas anteriormente
+    await pool.query(`
+      ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS nome VARCHAR(255);
     `);
 
     // 2. Tabela de Questões
@@ -584,6 +589,36 @@ app.post('/api/auth/alterar-senha', verificarToken, async (req, res) => {
   } catch (err) {
     console.error("Erro ao alterar senha:", err);
     res.status(500).json({ erro: "Erro interno ao alterar senha." });
+  }
+});
+
+// NOVA ROTA: Alterar nome de usuário do usuário logado
+app.post('/api/auth/alterar-nome', verificarToken, async (req, res) => {
+  const { nome } = req.body;
+  const userId = req.user.id;
+
+  if (!nome || !nome.trim()) {
+    return res.status(400).json({ erro: "O nome é obrigatório." });
+  }
+
+  const nomeTrimmed = nome.trim();
+
+  if (nomeTrimmed.length > 255) {
+    return res.status(400).json({ erro: "O nome deve ter no máximo 255 caracteres." });
+  }
+
+  try {
+    const userResult = await pool.query('SELECT * FROM usuarios WHERE id = $1', [userId]);
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({ erro: "Usuário não encontrado." });
+    }
+
+    await pool.query('UPDATE usuarios SET nome = $1 WHERE id = $2', [nomeTrimmed, userId]);
+
+    res.json({ mensagem: "Nome alterado com sucesso!", nome: nomeTrimmed });
+  } catch (err) {
+    console.error("Erro ao alterar nome:", err);
+    res.status(500).json({ erro: "Erro interno ao alterar nome." });
   }
 });
 
