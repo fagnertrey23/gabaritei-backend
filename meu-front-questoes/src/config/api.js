@@ -1,7 +1,11 @@
 // Configuração centralizada da API
-// Em produção, usa a variável de ambiente VITE_API_URL
-// Em desenvolvimento, usa localhost:3001 como fallback
-export const API_URL = import.meta.env.VITE_API_URL || 'http://192.168.1.7:3001';
+// Em produção, usa a variável de ambiente VITE_API_URL (OBRIGATÓRIO no Vercel)
+// Em desenvolvimento local, usa localhost:3001 como fallback
+export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
+if (!import.meta.env.VITE_API_URL) {
+  console.warn('[API] VITE_API_URL não definido. Usando fallback:', API_URL);
+}
 
 export const API_ENDPOINTS = {
   auth: {
