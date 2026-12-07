@@ -25,7 +25,6 @@ const PerfilPage = () => {
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
   useEffect(() => {
-    // Carrega foto salva localmente
     const fotoSalva = localStorage.getItem('gab_foto_url');
     if (fotoSalva) setFotoUrl(fotoSalva);
   }, []);
@@ -46,13 +45,8 @@ const PerfilPage = () => {
         if (response.ok) {
           const data = await response.json();
           setDadosUsuario(data.user);
-          // Inicializa nome de exibição com o nome do banco, se houver
           if (data.user && data.user.nome) {
             setNomeExibicao(data.user.nome);
-          }
-          // Se não tem foto salva, usa placeholder com iniciais
-          if (!fotoUrl && data.user) {
-            setFotoUrl('');
           }
         } else {
           toast.error('Sessão expirada. Faça login novamente.');
@@ -66,13 +60,23 @@ const PerfilPage = () => {
       }
     };
     carregarPerfil();
-  }, [token, logout, fotoUrl]);
+  }, [token, logout]);
 
   const emailFinal = dadosUsuario ? dadosUsuario.email : (user ? user.email : '-');
-  const papelFinal = dadosUsuario ? (dadosUsuario.role === 'admin' ? 'Administrador' : 'Usuário') : (user ? (user.role === 'admin' ? 'Administrador' : 'Usuário') : '-');
+  const papelFinal = dadosUsuario
+    ? dadosUsuario.role === 'admin'
+      ? 'Administrador'
+      : 'Usuário'
+    : user
+      ? user.role === 'admin'
+        ? 'Administrador'
+        : 'Usuário'
+      : '-';
 
-  // Nome final: usa o nome do banco, senão o nome de exibição editado, senão extrai do email
-  const nomeFinal = (dadosUsuario && dadosUsuario.nome) ? dadosUsuario.nome : (nomeExibicao || extrairNome(emailFinal));
+  const nomeFinal =
+    dadosUsuario && dadosUsuario.nome
+      ? dadosUsuario.nome
+      : nomeExibicao || extrairNome(emailFinal);
 
   const salvarNome = async () => {
     const nome = nomeExibicao.trim();
@@ -92,7 +96,6 @@ const PerfilPage = () => {
       if (response.ok) {
         const data = await response.json();
         toast.success('Nome atualizado com sucesso!');
-        // Atualiza o contexto de auth com o novo nome
         const usuarioAtualizado = { ...dadosUsuario, nome: data.nome || nome };
         setDadosUsuario(usuarioAtualizado);
         setEditando(false);
@@ -179,7 +182,6 @@ const PerfilPage = () => {
   return (
     <div className="perfil-page">
       <div className="perfil-container">
-        {/* Cabeçalho */}
         <header className="perfil-header">
           <div className="perfil-header-content">
             <Link to="/" className="btn-voltar">← Voltar</Link>
@@ -188,7 +190,6 @@ const PerfilPage = () => {
         </header>
 
         <main className="perfil-main">
-          {/* Foto e dados principais - topo da página */}
           <section className="perfil-dados">
             <div className="perfil-layout">
               <div className="perfil-foto-wrapper">
@@ -203,15 +204,24 @@ const PerfilPage = () => {
                   {editando && (
                     <>
                       <label className="perfil-foto-label">
-                        <input type="file" accept="image/*" onChange={salvarFoto} className="perfil-foto-input" />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={salvarFoto}
+                          className="perfil-foto-input"
+                        />
                         <span className="perfil-foto-badge">Alterar foto</span>
                       </label>
-                      <button onClick={removerFoto} className="perfil-foto-remover">Remover foto</button>
+                      <button onClick={removerFoto} className="perfil-foto-remover">
+                        Remover foto
+                      </button>
                     </>
                   )}
                 </div>
                 {editando && (
-                  <p className="perfil-foto-ajuda">JPEG, PNG ou GIF. Máx. 2 MB.</p>
+                  <p className="perfil-foto-ajuda">
+                    JPEG, PNG ou GIF. Máx. 2 MB.
+                  </p>
                 )}
               </div>
 
@@ -228,7 +238,9 @@ const PerfilPage = () => {
                       placeholder={extrairNome(emailFinal)}
                       autoFocus
                     />
-                    <button onClick={salvarNome} className="perfil-btn-salvar">Salvar nome</button>
+                    <button onClick={salvarNome} className="perfil-btn-salvar">
+                      Salvar nome
+                    </button>
                   </div>
                 ) : (
                   <div className="perfil-dados-estatico">
@@ -237,13 +249,13 @@ const PerfilPage = () => {
                   </div>
                 )}
 
-                <div className="perfil-papel-badge">
-                  {papelFinal}
-                </div>
+                <div className="perfil-papel-badge">{papelFinal}</div>
 
-                {/* Botão Editar Perfil - destaque no topo */}
                 {!editando && (
-                  <button onClick={() => setEditando(true)} className="perfil-btn-editar-principal">
+                  <button
+                    onClick={() => setEditando(true)}
+                    className="perfil-btn-editar-principal"
+                  >
                     ✏️ Editar perfil
                   </button>
                 )}
@@ -251,7 +263,6 @@ const PerfilPage = () => {
             </div>
           </section>
 
-          {/* Estatísticas */}
           <section className="perfil-estatisticas">
             <h3 className="perfil-secao-titulo">Meu desempenho</h3>
             <div className="perfil-stats-grid">
@@ -274,39 +285,67 @@ const PerfilPage = () => {
             </div>
           </section>
 
-          {/* Botão para revelar formulário de alterar senha */}
           {!mostrarSenha && (
-            <button onClick={() => setMostrarSenha(true)} className="perfil-btn-alterar-senha-toggle">
+            <button
+              onClick={() => setMostrarSenha(true)}
+              className="perfil-btn-alterar-senha-toggle"
+            >
               🔑 Alterar senha
             </button>
           )}
 
-          {/* Formulário de alterar senha (aparece apenas após clicar)} */
           {mostrarSenha && (
             <section className="perfil-senha">
               <h3 className="perfil-secao-titulo">Alterar senha</h3>
               <form onSubmit={alterarSenha} className="perfil-form-senha">
                 <div className="perfil-campo">
                   <label>Senha atual</label>
-                  <input type="password" value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} className="perfil-input" placeholder="••••••••" />
+                  <input
+                    type="password"
+                    value={senhaAtual}
+                    onChange={(e) => setSenhaAtual(e.target.value)}
+                    className="perfil-input"
+                    placeholder="••••••••"
+                  />
                 </div>
                 <div className="perfil-campo">
                   <label>Nova senha</label>
-                  <input type="password" value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} className="perfil-input" placeholder="••••••••" />
+                  <input
+                    type="password"
+                    value={novaSenha}
+                    onChange={(e) => setNovaSenha(e.target.value)}
+                    className="perfil-input"
+                    placeholder="••••••••"
+                  />
                 </div>
                 <div className="perfil-campo">
                   <label>Confirmar nova senha</label>
-                  <input type="password" value={confirmarSenha} onChange={(e) => setConfirmarSenha(e.target.value)} className="perfil-input" placeholder="••••••••" />
+                  <input
+                    type="password"
+                    value={confirmarSenha}
+                    onChange={(e) => setConfirmarSenha(e.target.value)}
+                    className="perfil-input"
+                    placeholder="••••••••"
+                  />
                 </div>
-                <button type="submit" className="perfil-btn-alterar-senha">Salvar nova senha</button>
-                <button type="button" onClick={() => setMostrarSenha(false)} className="perfil-btn-cancelar-senha">Cancelar</button>
+                <button type="submit" className="perfil-btn-alterar-senha">
+                  Salvar nova senha
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMostrarSenha(false)}
+                  className="perfil-btn-cancelar-senha"
+                >
+                  Cancelar
+                </button>
               </form>
             </section>
           )}
 
-          {/* Ações - apenas Sair */}
           <section className="perfil-acoes">
-            <button onClick={logout} className="perfil-btn-sair">Sair da conta</button>
+            <button onClick={logout} className="perfil-btn-sair">
+              Sair da conta
+            </button>
           </section>
         </main>
       </div>
