@@ -1441,6 +1441,7 @@ app.put('/api/admin/users/:id', verificarAdmin, async (req, res) => {
         res.json({ mensagem: "Usuario atualizado com sucesso.", usuario: result.rows[0] });
     } catch (err) {
         console.error("Erro ao editar usuario:", err);
+        console.error("Detalhes: id=", id, "campos recebidos:", { nome: !!nome, email: !!email, senha: !!senha, foto_url: !!foto_url, role: !!role });
         res.status(500).json({ erro: "Erro interno ao editar usuario." });
     }
 });
