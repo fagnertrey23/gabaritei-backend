@@ -1410,29 +1410,43 @@ app.put('/api/admin/users/:id', verificarAdmin, async (req, res) => {
     const { nome, email, senha, foto_url, role } = req.body;
 
     try {
-        const campos = [];
-        const valores = [];
-        let idx = 1;
+        const updates = [];
+        const values = [];
+        let paramIdx = 1;
 
-        if (nome !== undefined) { campos.push(`nome = ${idx++}`); valores.push(nome); }
-        if (email !== undefined) { campos.push(`email = ${idx++}`); valores.push(email); }
-        if (foto_url !== undefined) { campos.push(`foto_url = ${idx++}`); valores.push(foto_url); }
-        if (role !== undefined) { campos.push(`role = ${idx++}`); valores.push(role); }
+        if (nome !== undefined) {
+            updates.push(`nome = $${paramIdx++}`);
+            values.push(nome);
+        }
+        if (email !== undefined) {
+            updates.push(`email = $${paramIdx++}`);
+            values.push(email);
+        }
+        if (foto_url !== undefined) {
+            updates.push(`foto_url = $${paramIdx++}`);
+            values.push(foto_url);
+        }
+        if (role !== undefined) {
+            updates.push(`role = $${paramIdx++}`);
+            values.push(role);
+        }
         if (senha !== undefined && senha !== null && senha.toString().trim() !== '') {
             if (senha.toString().length < 6) {
                 return res.status(400).json({ erro: "A senha deve ter no minimo 6 caracteres." });
             }
             const hashedSenha = await bcrypt.hash(senha.toString(), 10);
-            campos.push(`senha = ${idx++}`); valores.push(hashedSenha);
+            updates.push(`senha = $${paramIdx++}`);
+            values.push(hashedSenha);
         }
 
-        if (campos.length === 0) {
+        if (updates.length === 0) {
             return res.status(400).json({ erro: "Nenhum campo para atualizar." });
         }
 
-        valores.push(id);
-        const query = `UPDATE usuarios SET ${campos.join(', ')} WHERE id = ${idx} RETURNING id, email, nome, role, foto_url`;
-        const result = await pool.query(query, valores);
+        values.push(id);
+        const query = `UPDATE usuarios SET ${updates.join(', ')} WHERE id = $${paramIdx} RETURNING id, email, nome, role, foto_url`;
+        // prepare: false evita erro de prepared statement com query dinamica
+        const result = await pool.query({ text: query, values: values, prepare: false });
 
         if (result.rowCount === 0) {
             return res.status(404).json({ erro: "Usuario nao encontrado." });
