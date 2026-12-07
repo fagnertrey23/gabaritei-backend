@@ -150,6 +150,10 @@ const inicializarBanco = async () => {
     await pool.query(`
       ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS nome VARCHAR(255);
     `);
+    // Garante que a coluna 'foto_url' exista para persistir a foto de perfil entre dispositivos
+    await pool.query(`
+      ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_url TEXT;
+    `);
 
     // 2. Tabela de Questões
     await pool.query(`
@@ -622,12 +626,36 @@ app.post('/api/auth/alterar-nome', verificarToken, async (req, res) => {
   }
 });
 
+// NOVA ROTA: Salvar URL da foto de perfil do usuario logado (persiste entre dispositivos)
+app.post('/api/auth/alterar-foto', verificarToken, async (req, res) => {
+  const { foto_url } = req.body;
+  const userId = req.user.id;
+
+  if (!foto_url) {
+    return res.status(400).json({ erro: 'A URL da foto é obrigatória.' });
+  }
+
+  try {
+    const userResult = await pool.query('SELECT * FROM usuarios WHERE id = $1', [userId]);
+    if (userResult.rows.length === 0) {
+      return res.status(404).json({ erro: 'Usuário não encontrado.' });
+    }
+
+    await pool.query('UPDATE usuarios SET foto_url = $1 WHERE id = $2', [foto_url, userId]);
+
+    res.json({ mensagem: 'Foto atualizada com sucesso!', foto_url });
+  } catch (err) {
+    console.error('Erro ao alterar foto:', err);
+    res.status(500).json({ erro: 'Erro interno ao alterar foto.' });
+  }
+});
+
 // NOVA ROTA: Verificar o token e retornar dados do usuário
 app.get('/api/auth/verify-token', verificarToken, async (req, res) => {
 try {
     const userId = req.user.id; // ID do usuário vem do token decodificado pelo middleware verificarToken
 
-    const userResult = await pool.query('SELECT id, email, nome, role FROM usuarios WHERE id = $1', [userId]);
+    const userResult = await pool.query('SELECT id, email, nome, role, foto_url FROM usuarios WHERE id = $1', [userId]);
     const userFromDb = userResult.rows[0];
 
     if (!userFromDb) {
