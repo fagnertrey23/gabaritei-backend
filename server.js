@@ -499,6 +499,30 @@ app.post('/api/auth/registrar', async (req, res) => {
     res.status(500).json({ erro: "Erro interno ao registrar usuário." });
   }
 });
+// ROTA: Registrar um novo usuário (alias em inglês para compatibilidade com o frontend)
+app.post('/api/auth/register', async (req, res) => {
+  const { email, senha } = req.body;
+  if (!email || !senha || senha.length < 6) {
+    return res.status(400).json({ erro: "Email e uma senha com no mínimo 6 caracteres são obrigatórios." });
+  }
+
+  try {
+    const hashedSenha = await bcrypt.hash(senha, 10);
+    const role = email === 'admin@admin.com' ? 'admin' : 'user';
+    const novoUsuario = await pool.query(
+      'INSERT INTO usuarios (email, senha, role) VALUES ($1, $2, $3) RETURNING id, email, role',
+      [email, hashedSenha, role]
+    );
+    res.status(201).json(novoUsuario.rows[0]);
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(409).json({ erro: "Este email já está em uso." });
+    }
+    console.error("Erro ao registrar usuário:", err);
+    res.status(500).json({ erro: "Erro interno ao registrar usuário." });
+  }
+});
+
 
 // ROTA: Fazer login
 app.post('/api/auth/login', async (req, res) => {
