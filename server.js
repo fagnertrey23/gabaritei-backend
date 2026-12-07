@@ -1417,11 +1417,11 @@ app.put('/api/admin/users/:id', verificarAdmin, async (req, res) => {
         if (email !== undefined) { campos.push(`email = ${idx++}`); valores.push(email); }
         if (foto_url !== undefined) { campos.push(`foto_url = ${idx++}`); valores.push(foto_url); }
         if (role !== undefined) { campos.push(`role = ${idx++}`); valores.push(role); }
-        if (senha !== undefined) {
-            if (senha.length < 6) {
+        if (senha !== undefined && senha !== null && senha.toString().trim() !== '') {
+            if (senha.toString().length < 6) {
                 return res.status(400).json({ erro: "A senha deve ter no minimo 6 caracteres." });
             }
-            const hashedSenha = await bcrypt.hash(senha, 10);
+            const hashedSenha = await bcrypt.hash(senha.toString(), 10);
             campos.push(`senha = ${idx++}`); valores.push(hashedSenha);
         }
 
