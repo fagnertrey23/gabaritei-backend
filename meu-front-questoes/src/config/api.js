@@ -26,9 +26,12 @@ export const API_ENDPOINTS = {
   },
   usuarios: {
     list: `${API_URL}/api/admin/usuarios`,
+    detalhes: `${API_URL}/api/admin/users/detalhes`,
     promote: (id) => `${API_URL}/api/admin/usuarios/${id}/promote`,
     demote: (id) => `${API_URL}/api/admin/usuarios/${id}/demote`,
     delete: (id) => `${API_URL}/api/admin/usuarios/${id}`,
+    update: (id) => `${API_URL}/api/admin/users/${id}`,
+    estatisticas: (id) => `${API_URL}/api/admin/users/${id}/estatisticas`,
   },
   comentarios: {
     list: `${API_URL}/api/comentarios`,

@@ -154,6 +154,10 @@ const inicializarBanco = async () => {
     await pool.query(`
       ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_url TEXT;
     `);
+    // Garante que a coluna 'ultimo_acesso' exista para rastrear quando o usuario acessou pela ultima vez
+    await pool.query(`
+      ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS ultimo_acesso TIMESTAMP;
+    `);
 
     // 2. Tabela de Questões
     await pool.query(`
@@ -554,7 +558,8 @@ if (!senhaValida) {
 }
 
 const token = jwt.sign({ id: user.id, role: user.role, email: user.email }, JWT_SECRET, { expiresIn: '8h' }); // Gera o token, incluindo email no payload
-res.json({ token, user: { id: user.id, email: user.email, role: user.role } });
+await pool.query('UPDATE usuarios SET ultimo_acesso = NOW() WHERE id = $1', [user.id]);
+    res.json({ token, user: { id: user.id, email: user.email, role: user.role } });
 } catch (err) {
 console.error("Erro ao fazer login:", err);
 res.status(500).json({ erro: "Erro interno ao fazer login." });
@@ -655,12 +660,15 @@ app.get('/api/auth/verify-token', verificarToken, async (req, res) => {
 try {
     const userId = req.user.id; // ID do usuário vem do token decodificado pelo middleware verificarToken
 
-    const userResult = await pool.query('SELECT id, email, nome, role, foto_url FROM usuarios WHERE id = $1', [userId]);
+    const userResult = await pool.query('SELECT id, email, nome, role, foto_url, ultimo_acesso FROM usuarios WHERE id = $1', [userId]);
     const userFromDb = userResult.rows[0];
 
     if (!userFromDb) {
         return res.status(404).json({ erro: "Usuário não encontrado no banco de dados." });
     }
+
+    // Atualiza o último_acesso do usuário
+    await pool.query('UPDATE usuarios SET ultimo_acesso = NOW() WHERE id = $1', [userFromDb.id]);
 
     // Retorna os dados do usuário atualizados do banco de dados
     res.json({ user: userFromDb });
@@ -1333,11 +1341,106 @@ app.put('/api/admin/users/:id/password', verificarAdmin, async (req, res) => {
 // ROTA: Buscar todos os usuários (Admin)
 app.get('/api/admin/users', verificarAdmin, async (req, res) => {
     try {
-        const result = await pool.query('SELECT id, email, role, data_criacao FROM usuarios ORDER BY id ASC');
+        const result = await pool.query('SELECT id, email, nome, role, foto_url, data_criacao FROM usuarios ORDER BY id ASC');
         res.json(result.rows);
     } catch (err) {
         console.error("Erro ao buscar usuários:", err);
         res.status(500).json({ erro: "Erro interno ao buscar usuários." });
+    }
+});
+
+
+// ROTA: Buscar todos os usuarios com detalhes completos (inclui ultimo_acesso e status online)
+app.get('/api/admin/users/detalhes', verificarAdmin, async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT id, email, nome, role, foto_url, data_criacao, ultimo_acesso
+            FROM usuarios
+            ORDER BY id ASC
+        `);
+        const agora = Date.now();
+        const usuarios = result.rows.map(u => ({
+            ...u,
+            online: u.ultimo_acesso
+                ? (agora - new Date(u.ultimo_acesso).getTime()) < 5 * 60 * 1000
+                : false,
+            ultimo_acesso: u.ultimo_acesso || null
+        }));
+        res.json(usuarios);
+    } catch (err) {
+        console.error("Erro ao buscar usuarios detalhados:", err);
+        res.status(500).json({ erro: "Erro interno ao buscar usuarios." });
+    }
+});
+
+// ROTA: Buscar estatísticas de um usuario (Admin)
+app.get('/api/admin/users/:id/estatisticas', verificarAdmin, async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [qtdQuestoes, qtdCadernos, qtdSimulados, aproveitamento] = await Promise.all([
+            pool.query('SELECT COUNT(*) as total FROM respostas WHERE user_id = $1', [id]),
+            pool.query('SELECT COUNT(*) as total FROM cadernos WHERE user_id = $1', [id]),
+            pool.query('SELECT COUNT(*) as total FROM simulados WHERE user_id = $1', [id]),
+            pool.query(`
+                SELECT
+                    COUNT(*) as total,
+                    SUM(CASE WHEN correta THEN 1 ELSE 0 END) as corretas
+                FROM respostas WHERE user_id = $1
+            `, [id])
+        ]);
+        const total = parseInt(qtdQuestoes.rows[0].total) || 0;
+        const corretas = parseInt(aproveitamento.rows[0].corretas) || 0;
+        const pct = total > 0 ? Math.round((corretas / total) * 100) : 0;
+        res.json({
+            questoes_respondidas: total,
+            aproveitamento: pct,
+            cadernos: parseInt(qtdCadernos.rows[0].total) || 0,
+            simulados: parseInt(qtdSimulados.rows[0].total) || 0
+        });
+    } catch (err) {
+        console.error("Erro ao buscar estatísticas do usuario:", err);
+        res.status(500).json({ erro: "Erro interno ao buscar estatísticas." });
+    }
+});
+
+// ROTA: Editar tudo de um usuario (Admin) - nome, email, senha, foto, role
+app.put('/api/admin/users/:id', verificarAdmin, async (req, res) => {
+    const { id } = req.params;
+    const { nome, email, senha, foto_url, role } = req.body;
+
+    try {
+        const campos = [];
+        const valores = [];
+        let idx = 1;
+
+        if (nome !== undefined) { campos.push(`nome = ${idx++}`); valores.push(nome); }
+        if (email !== undefined) { campos.push(`email = ${idx++}`); valores.push(email); }
+        if (foto_url !== undefined) { campos.push(`foto_url = ${idx++}`); valores.push(foto_url); }
+        if (role !== undefined) { campos.push(`role = ${idx++}`); valores.push(role); }
+        if (senha !== undefined) {
+            if (senha.length < 6) {
+                return res.status(400).json({ erro: "A senha deve ter no minimo 6 caracteres." });
+            }
+            const hashedSenha = await bcrypt.hash(senha, 10);
+            campos.push(`senha = ${idx++}`); valores.push(hashedSenha);
+        }
+
+        if (campos.length === 0) {
+            return res.status(400).json({ erro: "Nenhum campo para atualizar." });
+        }
+
+        valores.push(id);
+        const query = `UPDATE usuarios SET ${campos.join(', ')} WHERE id = ${idx} RETURNING id, email, nome, role, foto_url`;
+        const result = await pool.query(query, valores);
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({ erro: "Usuario nao encontrado." });
+        }
+
+        res.json({ mensagem: "Usuario atualizado com sucesso.", usuario: result.rows[0] });
+    } catch (err) {
+        console.error("Erro ao editar usuario:", err);
+        res.status(500).json({ erro: "Erro interno ao editar usuario." });
     }
 });
 

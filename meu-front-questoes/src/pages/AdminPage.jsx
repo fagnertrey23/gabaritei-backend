@@ -5,19 +5,29 @@ import { API_URL, API_ENDPOINTS } from '../config/api';
 import './AdminPage.css';
 
 // Componente para a aba de Gerenciamento de Usuários
-const UserManagement = ({ token }) => {
+const UserManagement = ({ token, usuarioLogado }) => {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [editando, setEditando] = useState(null); // id do usuario em modo edicao
+    const [camposEdit, setCamposEdit] = useState({}); // { id: { nome, email, senha, foto_url, role } }
+    const [estatisticas, setEstatisticas] = useState({}); // id -> estatisticas
+    const [estatisticasLoading, setEstatisticasLoading] = useState({});
 
     const fetchUsers = async () => {
         setLoading(true);
         try {
-            const response = await fetch(API_ENDPOINTS.usuarios.list, {
+            const response = await fetch(API_ENDPOINTS.usuarios.detalhes, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (!response.ok) throw new Error('Falha ao buscar usuários.');
             const data = await response.json();
             setUsers(data);
+            // inicializa campos de edicao
+            const novos = {};
+            data.forEach(u => {
+                novos[u.id] = { nome: u.nome || '', email: u.email || '', senha: '', foto_url: u.foto_url || '', role: u.role || 'user' };
+            });
+            setCamposEdit(novos);
         } catch (error) {
             toast.error(`Erro: ${error.message}`);
         } finally {
@@ -29,7 +39,27 @@ const UserManagement = ({ token }) => {
         if (token) fetchUsers();
     }, [token]);
 
+    const toggleEdicao = (userId) => {
+        setEditando(editando === userId ? null : userId);
+    };
+
+    const handleChangeCampo = (userId, campo, valor) => {
+        setCamposEdit(prev => ({
+            ...prev,
+            [userId]: { ...prev[userId], [campo]: valor }
+        }));
+    };
+
     const handleDeleteUser = async (userId) => {
+        const user = users.find(u => u.id === userId);
+        if (usuarioLogado && userId === usuarioLogado.id) {
+            toast.error('Você não pode excluir o próprio usuário.');
+            return;
+        }
+        if (user && user.email === 'admin@admin.com') {
+            toast.error('O administrador principal não pode ser excluído.');
+            return;
+        }
         if (!window.confirm('Tem certeza que deseja deletar este usuário?')) return;
         try {
             const response = await fetch(`${API_ENDPOINTS.usuarios.delete(userId)}`, {
@@ -70,41 +100,198 @@ const UserManagement = ({ token }) => {
         }
     };
 
+    const salvarEdicaoUsuario = async (userId) => {
+        const dados = camposEdit[userId];
+        const corpo = {};
+        if (dados.nome !== undefined) corpo.nome = dados.nome;
+        if (dados.email !== undefined) corpo.email = dados.email;
+        if (dados.foto_url !== undefined) corpo.foto_url = dados.foto_url;
+        if (dados.role !== undefined) corpo.role = dados.role;
+        if (dados.senha && dados.senha.trim()) corpo.senha = dados.senha;
+
+        try {
+            const response = await fetch(`${API_ENDPOINTS.usuarios.update(userId)}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(corpo)
+            });
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.erro || 'Falha ao atualizar usuário');
+            }
+            toast.success('Usuário atualizado com sucesso!');
+            setEditando(null);
+            fetchUsers();
+        } catch (error) {
+            toast.error(`Erro: ${error.message}`);
+        }
+    };
+
+    const carregarEstatisticas = async (userId) => {
+        if (estatisticas[userId]) return;
+        setEstatisticasLoading(prev => ({ ...prev, [userId]: true }));
+        try {
+            const response = await fetch(API_ENDPOINTS.usuarios.estatisticas(userId), {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (!response.ok) throw new Error('Falha ao buscar estatísticas.');
+            const data = await response.json();
+            setEstatisticas(prev => ({ ...prev, [userId]: data }));
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setEstatisticasLoading(prev => ({ ...prev, [userId]: false }));
+        }
+    };
+
+    const statusOnline = (ultimoAcesso) => {
+        if (!ultimoAcesso) return false;
+        return (Date.now() - new Date(ultimoAcesso).getTime()) < 5 * 60 * 1000;
+    };
+
     if (loading) return <p>Carregando usuários...</p>;
 
     return (
         <section className="user-management">
-            <h2>Lista de Usuários</h2>
+            <div className="user-management-header">
+                <h2>Gerenciamento de Usuários</h2>
+                <p className="user-management-subtitle">
+                    Aqui você vê todos os detalhes de cada usuário cadastrado, pode editar tudo (nome, email, senha, foto de perfil, papel), excluir e verificar se está online ou offline.
+                </p>
+            </div>
+
             <table>
                 <thead>
                     <tr>
+                        <th>Foto</th>
                         <th>ID</th>
+                        <th>Nome</th>
                         <th>Email</th>
                         <th>Papel</th>
-                        <th>Data de Criação</th>
+                        <th>Status</th>
+                        <th>Último acesso</th>
+                        <th>Estatísticas</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {users.map(user => (
-                        <tr key={user.id}>
-                            <td>{user.id}</td>
-                            <td>{user.email}</td>
-                            <td>{user.role}</td>
-                            <td>{new Date(user.data_criacao).toLocaleString('pt-BR')}</td>
-                            <td className="actions">
-                                <button
-                                    onClick={() => handleChangeUserRole(user.id, user.role)}
-                                    className={user.role === 'admin' ? 'role-button-demote' : 'role-button-promote'}
-                                >
-                                    {user.role === 'admin' ? 'Tornar Usuário' : 'Tornar Admin'}
-                                </button>
-                                <button onClick={() => handleDeleteUser(user.id)} className="delete-button">
-                                    Deletar
-                                </button>
-                            </td>
-                        </tr>
-                    ))}
+                    {users.map(user => {
+                        const isEditing = editando === userId;
+                        const c = camposEdit[user.id] || { nome: user.nome || '', email: user.email || '', senha: '', foto_url: user.foto_url || '', role: user.role || 'user' };
+                        const est = estatisticas[user.id];
+                        const estLoading = estatisticasLoading[user.id];
+                        const online = statusOnline(user.ultimo_acesso);
+                        return (
+                            <tr key={user.id} className={isEditing ? 'editing-row' : ''}>
+                                <td className="cell-foto">
+                                    {c.foto_url ? (
+                                        <img src={c.foto_url} alt="Foto" className="admin-foto-mini" />
+                                    ) : (
+                                        <span className="admin-foto-placeholder">{c.nome ? c.nome.charAt(0).toUpperCase() : '?'}</span>
+                                    )}
+                                </td>
+                                <td>{user.id}</td>
+                                <td>
+                                    {isEditing ? (
+                                        <input
+                                            type="text"
+                                            value={c.nome}
+                                            onChange={(e) => handleChangeCampo(user.id, 'nome', e.target.value)}
+                                            className="admin-input"
+                                            maxLength="100"
+                                        />
+                                    ) : (
+                                        c.nome || '-'
+                                    )}
+                                </td>
+                                <td>
+                                    {isEditing ? (
+                                        <input
+                                            type="email"
+                                            value={c.email}
+                                            onChange={(e) => handleChangeCampo(user.id, 'email', e.target.value)}
+                                            className="admin-input"
+                                        />
+                                    ) : (
+                                        user.email
+                                    )}
+                                </td>
+                                <td>
+                                    {isEditing ? (
+                                        <select
+                                            value={c.role}
+                                            onChange={(e) => handleChangeCampo(user.id, 'role', e.target.value)}
+                                            className="admin-select"
+                                        >
+                                            <option value="user">Usuário</option>
+                                            <option value="admin">Administrador</option>
+                                        </select>
+                                    ) : (
+                                        <span className={`papel-badge ${c.role}`}>{c.role === 'admin' ? 'Administrador' : 'Usuário'}</span>
+                                    )}
+                                </td>
+                                <td>
+                                    <span className={`status-badge ${online ? 'online' : 'offline'}`}>
+                                        {online ? '🟢 Online' : '🔴 Offline'}
+                                    </span>
+                                </td>
+                                <td>
+                                    {user.ultimo_acesso ? new Date(user.ultimo_acesso).toLocaleString('pt-BR') : 'Nunca acessou'}
+                                </td>
+                                <td className="cell-estatisticas">
+                                    {estLoading ? (
+                                        <span>Carregando...</span>
+                                    ) : est ? (
+                                        <>
+                                            <div className="est-linha"><strong>Questões:</strong> {est.questoes_respondidas}</div>
+                                            <div className="est-linha"><strong>Aproveitamento:</strong> {est.aproveitamento}%</div>
+                                            <div className="est-linha"><strong>Cadernos:</strong> {est.cadernos}</div>
+                                            <div className="est-linha"><strong>Simulados:</strong> {est.simulados}</div>
+                                        </>
+                                    ) : (
+                                        <button
+                                            onClick={() => carregarEstatisticas(user.id)}
+                                            className="btn-ver-estatisticas"
+                                        >
+                                            Ver estatísticas
+                                        </button>
+                                    )}
+                                </td>
+                                <td className="actions">
+                                    {isEditing ? (
+                                        <>
+                                            <div className="admin-senha-campo">
+                                                <label>Nova senha</label>
+                                                <input
+                                                    type="password"
+                                                    value={c.senha}
+                                                    onChange={(e) => handleChangeCampo(user.id, 'senha', e.target.value)}
+                                                    className="admin-input"
+                                                    placeholder="Deixe em branco para não alterar"
+                                                />
+                                            </div>
+                                            <button onClick={() => salvarEdicaoUsuario(user.id)} className="save-button">Salvar</button>
+                                            <button onClick={() => setEditando(null)} className="cancel-button">Cancelar</button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <button onClick={() => { toggleEdicao(user.id); carregarEstatisticas(user.id); }} className="edit-button">Editar tudo</button>
+                                            <button
+                                                onClick={() => handleChangeUserRole(user.id, c.role)}
+                                                className={c.role === 'admin' ? 'role-button-demote' : 'role-button-promote'}
+                                            >
+                                                {c.role === 'admin' ? 'Tornar Usuário' : 'Tornar Admin'}
+                                            </button>
+                                            <button onClick={() => handleDeleteUser(user.id)} className="delete-button">Deletar</button>
+                                        </>
+                                    )}
+                                </td>
+                            </tr>
+                        );
+                    })}
                 </tbody>
             </table>
         </section>
@@ -1066,7 +1253,7 @@ const CommentManagement = ({ token }) => {
 
 // Componente principal da página de Admin
 const AdminPage = () => {
-    const { token } = useContext(AuthContext);
+    const { token, user } = useContext(AuthContext);
     const [activeTab, setActiveTab] = useState('users'); // Aba inicial
 
     return (
@@ -1096,7 +1283,7 @@ const AdminPage = () => {
             </div>
 
             <div className="tab-content">
-                {activeTab === 'users' && <UserManagement token={token} />}
+                {activeTab === 'users' && <UserManagement token={token} usuarioLogado={user} />}
                 {activeTab === 'questions' && <QuestionManagement token={token} />}
                 {activeTab === 'comments' && <CommentManagement token={token} />}
             </div>

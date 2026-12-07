@@ -337,6 +337,138 @@
   margin-bottom: 1.5rem;
 }
 
+/* Cabeçalho do Gerenciamento de Usuários */
+.user-management-header {
+  margin-bottom: 1.5rem;
+}
+
+.user-management-header h2 {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+  color: var(--card-foreground);
+}
+
+.user-management-header .user-management-subtitle {
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+/* Foto miniatura */
+.cell-foto {
+  width: 44px;
+  text-align: center;
+}
+
+.admin-foto-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.admin-foto-placeholder {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  border-radius: 50%;
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  font-weight: 600;
+  font-size: 0.85rem;
+  display: inline-block;
+}
+
+/* Página de edição inline */
+.editing-row td {
+  background-color: var(--muted) !important;
+}
+
+.admin-input,
+.admin-select {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background-color: var(--background);
+  color: var(--foreground);
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+.admin-select {
+  cursor: pointer;
+}
+
+.papel-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.papel-badge.admin {
+  background-color: var(--warning-bg);
+  color: var(--warning);
+}
+
+.papel-badge.user {
+  background-color: var(--info-bg);
+  color: var(--info);
+}
+
+/* Status online/offline */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-badge.online { color: var(--success); }
+.status-badge.offline { color: var(--muted-foreground); }
+
+/* Estatísticas na linha */
+.cell-estatisticas {
+  min-width: 130px;
+}
+
+.est-linha {
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+  color: var(--muted-foreground);
+}
+
+.btn-ver-estatisticas {
+  background-color: transparent;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+}
+.btn-ver-estatisticas:hover {
+  background-color: var(--muted);
+}
+
+/* Campo de senha na edição */
+.admin-senha-campo {
+  margin-top: 8px;
+}
+.admin-senha-campo label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  margin-bottom: 4px;
+}
+
 @media (max-width: 768px) {
     .admin-page {
         margin: 1rem;
@@ -351,5 +483,19 @@
     }
     .actions {
         flex-wrap: wrap;
+    }
+    .user-management table {
+      font-size: 0.8rem;
+    }
+    .user-management th,
+    .user-management td {
+      padding: 8px 10px;
+    }
+    .actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .actions button {
+      width: 100%;
     }
 }
