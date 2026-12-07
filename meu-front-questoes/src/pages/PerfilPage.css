@@ -1,0 +1,547 @@
+/* =========================================
+   PÁGINA DE PERFIL - GABARITEI
+   ========================================= */
+
+.perfil-page {
+  min-height: calc(100svh - 64px);
+  padding: 1.5rem 1rem;
+  background-color: var(--background, #f8fafc);
+  display: flex;
+  justify-content: center;
+}
+
+.perfil-loading {
+  text-align: center;
+  padding: 3rem;
+  color: var(--muted-foreground, #6b7280);
+  font-size: 1rem;
+}
+
+.perfil-container {
+  max-width: 700px;
+  width: 100%;
+}
+
+/* =========================================
+   CABEÇALHO
+   ========================================= */
+.perfil-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.btn-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 6px;
+  color: var(--foreground, #111);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-voltar:hover {
+  background-color: var(--muted, #f1f5f9);
+  border-color: var(--border, #cbd5e1);
+}
+
+.perfil-header h1 {
+  font-size: 1.5rem;
+  color: var(--foreground, #111);
+  margin: 0;
+  font-weight: 700;
+}
+
+/* =========================================
+   DADOS PRINCIPAIS (foto + nome)
+   ========================================= */
+.perfil-dados {
+  background-color: var(--card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.perfil-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (min-width: 560px) {
+  .perfil-layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.perfil-foto-wrapper {
+  flex: 0 0 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.perfil-foto-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--border, #e2e8f0);
+  background-color: var(--muted, #f1f5f9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.perfil-foto {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.perfil-foto-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--primary, #3b82f6);
+}
+
+.perfil-foto-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--primary, #3b82f6);
+  color: #ffffff;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.perfil-foto-label:hover {
+  background-color: #2563eb;
+}
+
+.perfil-foto-input {
+  display: none;
+}
+
+.perfil-foto-badge {
+  font-size: 0.75rem;
+}
+
+.perfil-foto-remover {
+  margin-top: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  background-color: transparent;
+  border: 1px solid var(--border, #e2e8f0);
+  color: var(--muted-foreground, #6b7280);
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.perfil-foto-remover:hover {
+  background-color: var(--error-bg, #fef2f2);
+  color: var(--error, #dc2626);
+  border-color: var(--error, #dc2626);
+}
+
+.perfil-foto-ajuda {
+  font-size: 0.75rem;
+  color: var(--muted-foreground, #6b7280);
+  text-align: center;
+  margin-top: 0.25rem;
+}
+
+.perfil-dados-info {
+  flex: 1;
+}
+
+.perfil-dados-estatico {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.perfil-nome {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--foreground, #111);
+  margin: 0;
+}
+
+.perfil-email {
+  font-size: 0.95rem;
+  color: var(--muted-foreground, #6b7280);
+  margin: 0;
+  word-break: break-all;
+}
+
+.perfil-papel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+  width: fit-content;
+}
+
+.perfil-papel-badge[style*="admin"] {
+  background-color: var(--primary, #3b82f6);
+  color: #ffffff;
+}
+
+.perfil-papel-badge:not([style*="admin"]) {
+  background-color: var(--muted, #f1f5f9);
+  color: var(--muted-foreground, #6b7280);
+}
+
+/* =========================================
+   BOTÃO EDITAR PERFIL (destaque no topo)
+   ========================================= */
+.perfil-btn-editar-principal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1.5rem;
+  background-color: var(--primary, #3b82f6);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  max-width: 260px;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+}
+
+.perfil-btn-editar-principal:hover {
+  background-color: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
+}
+
+.perfil-btn-editar-principal:active {
+  transform: translateY(0);
+}
+
+@media (min-width: 560px) {
+  .perfil-btn-editar-principal {
+    width: auto;
+    max-width: none;
+  }
+}
+
+/* =========================================
+   CAMPOS EDITÁVEIS
+   ========================================= */
+.perfil-campo-editavel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.perfil-campo-editavel label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--foreground, #111);
+}
+
+.perfil-input {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--input, #cbd5e1);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  color: var(--foreground, #111);
+  background-color: var(--background, #ffffff);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.perfil-input:focus {
+  outline: none;
+  border-color: var(--ring, #3b82f6);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.perfil-btn-salvar {
+  padding: 0.5rem 1rem;
+  background-color: var(--primary, #3b82f6);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: all 0.15s;
+}
+
+.perfil-btn-salvar:hover {
+  background-color: #2563eb;
+}
+
+/* =========================================
+   ESTATÍSTICAS
+   ========================================= */
+.perfil-estatisticas {
+  margin-bottom: 1.5rem;
+}
+
+.perfil-secao-titulo {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--foreground, #111);
+  margin: 0 0 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.perfil-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.perfil-stat-card {
+  background-color: var(--card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.perfil-stat-valor {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--foreground, #111);
+}
+
+.perfil-stat-label {
+  font-size: 0.8rem;
+  color: var(--muted-foreground, #6b7280);
+  margin-top: 0.25rem;
+}
+
+/* =========================================
+   ALTERAR SENHA (aparece após clique)
+   ========================================= */
+/* Botão toggle para revelar o formulário */
+.perfil-btn-alterar-senha-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--muted, #f1f5f9);
+  color: var(--foreground, #111);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  max-width: 260px;
+  transition: all 0.2s;
+}
+
+.perfil-btn-alterar-senha-toggle:hover {
+  background-color: #e2e8f0;
+  border-color: var(--border, #cbd5e1);
+}
+
+@media (min-width: 560px) {
+  .perfil-btn-alterar-senha-toggle {
+    width: auto;
+    max-width: none;
+  }
+}
+
+.perfil-senha {
+  margin-bottom: 1.5rem;
+  animation: perfilFadeIn 0.3s ease;
+}
+
+@keyframes perfilFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.perfil-form-senha {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background-color: var(--card, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+.perfil-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.perfil-campo label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--foreground, #111);
+}
+
+.perfil-btn-alterar-senha {
+  padding: 0.7rem 1rem;
+  background-color: var(--primary, #3b82f6);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: fit-content;
+  transition: all 0.15s;
+}
+
+.perfil-btn-alterar-senha:hover {
+  background-color: #2563eb;
+}
+
+.perfil-btn-cancelar-senha {
+  margin-top: 0.5rem;
+  padding: 0.6rem 1rem;
+  background-color: var(--muted, #f1f5f9);
+  color: var(--foreground, #111);
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: all 0.15s;
+}
+
+.perfil-btn-cancelar-senha:hover {
+  background-color: #e2e8f0;
+}
+
+.perfil-senha-aviso {
+  font-size: 0.8rem;
+  color: var(--muted-foreground, #6b7280);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+/* =========================================
+   AÇÕES
+   ========================================= */
+.perfil-acoes {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.perfil-btn-editar,
+.perfil-btn-cancelar,
+.perfil-btn-sair {
+  padding: 0.7rem 1.25rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  flex: 1;
+  max-width: 200px;
+}
+
+.perfil-btn-sair {
+  background-color: var(--error-bg, #fef2f2);
+  color: var(--error, #dc2626);
+  border: 1px solid var(--error, #dc2626);
+  width: 100%;
+  max-width: none;
+}
+
+.perfil-btn-sair:hover {
+  background-color: var(--error, #dc2626);
+  color: #ffffff;
+}
+
+/* =========================================
+   RESPONSIVIDADE
+   ========================================= */
+@media (max-width: 480px) {
+  .perfil-page {
+    padding: 1rem 0.5rem;
+  }
+
+  .perfil-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .perfil-header h1 {
+    font-size: 1.25rem;
+  }
+
+  .perfil-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-acoes {
+    flex-direction: column;
+  }
+
+  .perfil-btn-editar,
+  .perfil-btn-cancelar,
+  .perfil-btn-sair {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .perfil-dados {
+    padding: 1rem;
+  }
+
+  .perfil-nome {
+    font-size: 1.5rem;
+  }
+
+  .perfil-btn-editar-principal,
+  .perfil-btn-alterar-senha-toggle {
+    width: 100%;
+    max-width: none;
+  }
+}
