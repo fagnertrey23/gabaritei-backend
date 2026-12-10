@@ -427,6 +427,7 @@ async function iniciarServidor() {
   origin: [
     'http://192.168.1.7:5173',
     'http://localhost:5173',
+    'http://localhost:5176',
     'http://localhost:3000',
     process.env.FRONTEND_URL,
     // Permite qualquer subdomínio do Vercel (ex: gabaritei-front.vercel.app, gabaritei-git-main.vercel.app)
